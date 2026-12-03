@@ -29,12 +29,14 @@ import FeedView from "./FeedView";
 import PromptBanner from "./PromptBanner";
 import SupportPanel from "./SupportPanel";
 import TopBar, { View } from "./TopBar";
+import AboutSheet from "./AboutSheet";
 
 type Support = { message: string | null; resources: SupportResource[] | null };
 
 const WHOLE_WORLD: BBox = { min_x: -WORLD_HALF, min_y: -WORLD_HALF, max_x: WORLD_HALF, max_y: WORLD_HALF };
 const FEED_POST_RADIUS = 2600; //feed posts land somewhere in the busy middle of the canvas
 const VIEW_KEY = "lightsout.view";
+const ABOUT_KEY = "lightsout.seenAbout";
 const TOAST_MS = 3500;
 const EMPTY_DRAFT: Draft = { text: "", image: null };
 
@@ -68,6 +70,7 @@ export default function LightsOut() {
   const [posting, setPosting] = useState(false);
   const [support, setSupport] = useState<Support | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [about, setAbout] = useState(false);
 
   //remember the reader's view choice on this device.
   useEffect(() => {
@@ -78,6 +81,24 @@ export default function LightsOut() {
       /*storage blocked: default view */
     }
   }, []);
+
+  //first visit only: show the welcome sheet.
+useEffect(() => {
+  try {
+    if (!window.localStorage.getItem(ABOUT_KEY)) setAbout(true);
+  } catch {
+    /*storage blocked: skip the welcome */
+  }
+}, []);
+const closeAbout = useCallback(() => {
+  setAbout(false);
+  try {
+    window.localStorage.setItem(ABOUT_KEY, "1");
+  } catch {
+    /*ignore */
+  }
+}, []);
+
   const switchView = useCallback((v: View) => {
     setView(v);
     setPlacing(false);
@@ -319,7 +340,7 @@ export default function LightsOut() {
       {support && (
         <SupportPanel message={support.message} resources={support.resources} onClose={() => setSupport(null)} />
       )}
-
+      {about && <AboutSheet onClose={closeAbout} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </main>
     </CardMenuProvider>
