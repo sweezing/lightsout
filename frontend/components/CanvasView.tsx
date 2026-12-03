@@ -129,6 +129,21 @@ export default function CanvasView(p: Props) {
     }
   };
 
+  //Tab can land on a card's ⋯ button anywhere on the canvas. the browser would
+  //try to scroll the clipped surface to show it, which breaks the camera; undo
+  //that and move the camera to the card instead when it is off screen.
+  const onFocus = (e: React.FocusEvent) => {
+    const el = ref.current!;
+    el.scrollTop = 0;
+    el.scrollLeft = 0;
+    const card = (e.target as HTMLElement).closest<HTMLElement>("[data-x]");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const onScreen = r.left >= box.left && r.right <= box.right && r.top >= box.top + 60 && r.bottom <= box.bottom - 80;
+    if (!onScreen) onCamera((c) => clampCamera({ ...c, x: Number(card.dataset.x), y: Number(card.dataset.y) }));
+  };
+
   const { camera, cards } = p;
   const s = sizeRef.current;
   const dots = camera.zoom < DOTS_BELOW;
@@ -144,8 +159,10 @@ export default function CanvasView(p: Props) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onFocus={onFocus}
+      tabIndex={0}
       role="application"
-      aria-label="Shared canvas of anonymous cards. Drag to move, pinch or use the plus and minus buttons to zoom."
+      aria-label="Shared canvas of anonymous cards. Drag or use the arrow keys to move. Pinch, the plus and minus keys or the zoom buttons to zoom. 0 goes back to the centre."
     >
       <div className="sky" aria-hidden />
       <div className="layer" style={layer}>

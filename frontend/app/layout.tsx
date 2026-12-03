@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1, //the canvas handles its own pinch zoom
+  //no maximumScale: readers must be able to zoom the page (WCAG 1.4.4).
+  //the canvas still handles its own pinch, because it sets touch-action: none.
   themeColor: "#0b0f1a",
 };
 

@@ -58,19 +58,21 @@ backend/            Django 5.1 + DRF + Channels (daphne), Python 3.12
   apps/moderation/    F5 screening, reports, review queue, 30-day retention
   apps/core/          health, seed, wait_for_db, worker loop
 frontend/           Next.js 15 + React 19 + TypeScript
-  components/         canvas, card, composer, prompt, support panel
+  components/         feed, canvas, card, composer, prompt, support panel, bars
+  hooks/              state for the feed, the canvas, the live socket, dialogs
   lib/                API client, camera math, live client, session token
 seed/               200 starter cards, 60 prompts
 nginx/              single entry point on :8080
 docs/               architecture, API contract, data model, moderation policy,
-                    requirements traceability
+                    requirements traceability, accessibility
 tools/              WebSocket load test
-.github/workflows/  CI: backend tests on Postgres, frontend build, compose smoke test
+.github/workflows/  CI: backend tests on Postgres, frontend typecheck and build, compose smoke test
 ```
 
 Feature owners and design notes: [docs/architecture.md](docs/architecture.md).
 Which proposal requirement lives where and how it is checked:
 [docs/requirements-traceability.md](docs/requirements-traceability.md).
+Keyboard, screen reader and contrast work: [docs/accessibility.md](docs/accessibility.md).
 
 ## Develop and test
 

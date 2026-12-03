@@ -7,8 +7,13 @@
 //because it is popular or new. cards that arrive live while reading are
 //shown in a small "just now" block above the feed instead of being pushed
 //into the columns, so the layout never jumps under the reader's thumb.
+//
+//keyboard and screen readers: the main list follows the ARIA feed pattern.
+//each card is focusable and knows its place in reading order, and
+//Page Down / Page Up (or J / K) move card by card in that order, even
+//though the columns put the cards in a different order in the page source.
 
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { KeyboardEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Card, ReportReason } from "@/lib/types";
 
@@ -66,22 +71,36 @@ function Masonry({
   width,
   fresh,
   onReport,
+  ordered,
+  setSize = -1,
 }: {
   cards: Card[];
   cols: number;
   width: number;
   fresh: Set<string>;
   onReport: Props["onReport"];
+  /** number the cards in reading order (the main feed). */
+  ordered?: boolean;
+  setSize?: number;
 }) {
   const gap = width < 640 ? MOBILE_GAP : GAP;
   const colWidth = (width - gap * (cols - 1)) / cols;
   const columns = useMemo(() => pack(cards, cols, colWidth), [cards, cols, colWidth]);
+  const position = useMemo(() => new Map(cards.map((c, i) => [c.id, i + 1])), [cards]);
   return (
     <div className="masonry" style={{ gap }}>
       {columns.map((col, i) => (
         <div className="masonry-col" key={i} style={{ gap }}>
           {col.map((c) => (
-            <CardView key={c.id} card={c} fresh={fresh.has(c.id)} onReport={onReport} variant="feed" />
+            <CardView
+              key={c.id}
+              card={c}
+              fresh={fresh.has(c.id)}
+              onReport={onReport}
+              variant="feed"
+              pos={ordered ? position.get(c.id) : undefined}
+              setSize={setSize}
+            />
           ))}
         </div>
       ))}
@@ -119,6 +138,20 @@ export default function FeedView(p: Props) {
 
   const cols = columnCount(width);
 
+  //Page Down / Page Up (and J / K) step through the cards in reading order.
+  const onFeedKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys: Record<string, number> = { PageDown: 1, j: 1, PageUp: -1, k: -1 };
+    const step = keys[e.key];
+    if (!step || e.metaKey || e.ctrlKey || e.altKey) return;
+    const current = (e.target as HTMLElement).closest<HTMLElement>("[data-pos]");
+    if (!current) return; //only while a card has focus; elsewhere keys scroll as usual
+    const next = scrollRef.current?.querySelector<HTMLElement>(`[data-pos="${Number(current.dataset.pos) + step}"]`);
+    if (next) {
+      next.focus();
+      e.preventDefault();
+    }
+  };
+
   return (
     <div className="feed" ref={scrollRef}>
       <div className="feed-inner" ref={innerRef}>
@@ -134,7 +167,17 @@ export default function FeedView(p: Props) {
         )}
 
         {width > 0 && (
-          <Masonry cards={p.items} cols={cols} width={width} fresh={p.fresh} onReport={p.onReport} />
+          <div role="feed" aria-label="Cards" aria-busy={loading} onKeyDown={onFeedKey}>
+            <Masonry
+              cards={p.items}
+              cols={cols}
+              width={width}
+              fresh={p.fresh}
+              onReport={p.onReport}
+              ordered
+              setSize={hasMore ? -1 : p.items.length}
+            />
+          </div>
         )}
 
         <div ref={sentinelRef} className="feed-end" role="status">

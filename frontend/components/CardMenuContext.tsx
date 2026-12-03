@@ -9,6 +9,7 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from "react";
 
@@ -18,6 +19,18 @@ const CardMenuContext = createContext<Ctx | null>(null);
 
 export function CardMenuProvider({ children }: { children: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
+
+  //a tap or click anywhere outside the open menu closes it.
+  useEffect(() => {
+    if (!openId) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest(".report-menu, .card-more")) setOpenId(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [openId]);
+
   return (
     <CardMenuContext.Provider value={{ openId, setOpenId }}>
       {children}

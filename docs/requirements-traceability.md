@@ -106,6 +106,6 @@ the user research), and note it in the revision history.
 |---|---|---|
 | Seed content and feature freeze | 1 to 8 Nov | Seed drafts in place; team rewrite pending |
 | Usability testing and fixes | 8 to 22 Nov | Open |
-| Performance and accessibility | 22 to 29 Nov | Server targets met; phone fps and accessibility audit open |
+| Performance and accessibility | 22 to 29 Nov | Server targets met; accessibility pass done 3 Dec, see `docs/accessibility.md`; phone fps still open |
 | Deployment and final QA | 29 Nov to 4 Dec | Open |
 | Documentation and submission | 4 to 9 Dec | `docs/` started |

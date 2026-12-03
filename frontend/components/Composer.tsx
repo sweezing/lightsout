@@ -5,6 +5,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useDialog } from "@/hooks/useDialog";
+
 export type Draft = { text: string; image: File | null };
 
 const MAX = 280;
@@ -27,6 +29,7 @@ export default function Composer({
   submitLabel = "Place it on the canvas →", busy = false,
 }: Props) {
   const area = useRef<HTMLTextAreaElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -42,11 +45,7 @@ export default function Composer({
     return () => URL.revokeObjectURL(url);
   }, [draft.image]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useDialog(sheet, onClose); //focus stays inside, Escape closes, focus returns
 
   const text = draft.text;
   const left = MAX - text.length;
@@ -69,14 +68,16 @@ export default function Composer({
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <section
+        ref={sheet}
         className="sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="composer-title"
+        aria-describedby="composer-note"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="composer-title" className="sheet-title">What's keeping you up?</h2>
-        <p className="sheet-note">No name, no account. Nobody will know it was you.</p>
+        <p id="composer-note" className="sheet-note">No name, no account. Nobody will know it was you.</p>
 
         <textarea
           ref={area}
@@ -84,6 +85,8 @@ export default function Composer({
           value={text}
           maxLength={MAX}
           rows={5}
+          aria-labelledby="composer-title"
+          aria-describedby="composer-count"
           placeholder={placeholder ?? "Write it down and let it go…"}
           onChange={(e) => onChange({ ...draft, text: e.target.value })}
           onKeyDown={(e) => {
@@ -100,8 +103,13 @@ export default function Composer({
             />
             {draft.image ? "Change photo" : "Add a photo"}
           </label>
-          <span className={`counter${left < 20 ? " low" : ""}`} aria-live="polite">
+          <span
+            id="composer-count"
+            className={`counter${left < 20 ? " low" : ""}`}
+            aria-live={left < 20 ? "polite" : "off"}
+          >
             {left}
+            <span className="sr-only"> characters left</span>
           </span>
         </div>
 
