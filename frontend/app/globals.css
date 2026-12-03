@@ -853,3 +853,5 @@ button {
   color: var(--ink);
   border-color: var(--card-edge);
 }
+
+.about-list { margin: 0 0 8px; padding-left: 20px; color: var(--ink-dim); font-size: 14px; line-height: 1.6; }
