@@ -9,7 +9,8 @@
 //the state for each lives in its own hook (hooks/useFeed, useCanvas, useLive),
 //the top and bottom bars are their own components. this component wires them
 //together and owns the write flow: composer, placing a card, reports, the
-//support panel and toasts.
+//support panel and toasts, plus two quieter ways in: a message in a bottle
+//and fall asleep mode (feed only).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,14 +20,17 @@ import { useFresh } from "@/hooks/useFresh";
 import { useLive } from "@/hooks/useLive";
 import { postCard, reportCard } from "@/lib/api";
 import { WORLD_HALF } from "@/lib/camera";
+import { findFreeSpot } from "@/lib/placement";
 import type { BBox, Card, PostResult, ReportReason, SupportResource } from "@/lib/types";
 
+import BottlePanel from "./BottlePanel";
 import BottomBar from "./BottomBar";
 import CanvasView from "./CanvasView";
 import { CardMenuProvider } from "./CardMenuContext";
 import Composer, { Draft } from "./Composer";
 import FeedView from "./FeedView";
 import PromptBanner from "./PromptBanner";
+import SleepMode, { SleepChooser } from "./SleepMode";
 import SupportPanel from "./SupportPanel";
 import TopBar, { View } from "./TopBar";
 
@@ -68,6 +72,9 @@ export default function LightsOut() {
   const [posting, setPosting] = useState(false);
   const [support, setSupport] = useState<Support | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [bottleOpen, setBottleOpen] = useState(false);
+  const [sleepChooser, setSleepChooser] = useState(false);
+  const [sleepMinutes, setSleepMinutes] = useState<number | null>(null);
 
   //remember the reader's view choice on this device.
   useEffect(() => {
@@ -81,6 +88,7 @@ export default function LightsOut() {
   const switchView = useCallback((v: View) => {
     setView(v);
     setPlacing(false);
+    setSleepMinutes(null);
     try {
       window.localStorage.setItem(VIEW_KEY, v);
     } catch {
@@ -164,11 +172,13 @@ export default function LightsOut() {
     [arrive],
   );
 
+  /** findFree: the canvas picks the place, so move it off any card already there. */
   const post = useCallback(
-    async (x: number, y: number) => {
+    async (x: number, y: number, findFree = false) => {
       if (posting) return;
       setPosting(true);
-      const result = await postCard({ text: draft.text, image: draft.image, x, y });
+      const spot = findFree ? await findFreeSpot(x, y, Boolean(draft.image)) : { x, y };
+      const result = await postCard({ text: draft.text, image: draft.image, x: spot.x, y: spot.y });
       setPosting(false);
       setPlacing(false);
       handleResult(result);
@@ -180,7 +190,7 @@ export default function LightsOut() {
   const submit = useCallback(() => {
     if (viewRef.current === "feed") {
       const spot = randomSpot();
-      post(spot.x, spot.y);
+      post(spot.x, spot.y, true);
     } else {
       setComposerOpen(false);
       setPlacing(true);
@@ -223,7 +233,7 @@ export default function LightsOut() {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (composerOpen || support) return;
+      if (composerOpen || support || bottleOpen || sleepChooser || sleepMinutes !== null) return;
       if ((e.key === "n" || e.key === "N") && !placing) {
         openComposer();
         e.preventDefault();
@@ -245,7 +255,7 @@ export default function LightsOut() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [composerOpen, support, placing, openComposer, cancelPlacing, pan, zoomBy, goHome]);
+  }, [composerOpen, support, bottleOpen, sleepChooser, sleepMinutes, placing, openComposer, cancelPlacing, pan, zoomBy, goHome]);
 
   //------------------------------------------------------------ render
   return (
@@ -297,9 +307,11 @@ export default function LightsOut() {
         placing={placing}
         posting={posting}
         onWrite={() => openComposer()}
+        onBottle={() => setBottleOpen(true)}
+        onSleep={() => setSleepChooser(true)}
         onZoom={zoomBy}
         onHome={goHome}
-        onPlaceInMiddle={() => post(canvas.camera.x, canvas.camera.y)}
+        onPlaceInMiddle={() => post(canvas.camera.x, canvas.camera.y, true)}
         onCancelPlacing={cancelPlacing}
       />
 
@@ -318,6 +330,31 @@ export default function LightsOut() {
 
       {support && (
         <SupportPanel message={support.message} resources={support.resources} onClose={() => setSupport(null)} />
+      )}
+
+      {bottleOpen && (
+        <BottlePanel
+          onReport={report}
+          onClose={() => setBottleOpen(false)}
+          onReply={() => {
+            setBottleOpen(false);
+            openComposer("Leave a card for the next person who opens a bottle…");
+          }}
+        />
+      )}
+
+      {sleepChooser && (
+        <SleepChooser
+          onClose={() => setSleepChooser(false)}
+          onStart={(m) => {
+            setSleepChooser(false);
+            setSleepMinutes(m);
+          }}
+        />
+      )}
+
+      {sleepMinutes !== null && view === "feed" && (
+        <SleepMode minutes={sleepMinutes} onWake={() => setSleepMinutes(null)} />
       )}
 
       {toast && <div className="toast" role="status">{toast}</div>}

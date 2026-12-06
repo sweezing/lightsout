@@ -83,6 +83,22 @@ the only way to read. Add one paragraph on the feed as the default view and why
 (familiar pattern for first-time visitors, see the reception-centred finding in
 the user research), and note it in the revision history.
 
+## Stretch goals (proposal Section 3)
+
+| Stretch goal | Where | Check | Status |
+|---|---|---|---|
+| Short video and GIF cards | | | Not started |
+| Message in a bottle: one stranger's card, leave one in return | `BottlePanel.tsx`, uses `GET /api/cards/feed/` with a fresh seed and `limit=1`; the reply goes through the normal composer and screening | browser test: open, open another, leave one in return | Done (6 Dec 2026) |
+| Fall asleep mode: slow auto-scroll, dimming, sleep timer | `SleepMode.tsx` (15 / 30 / 45 min; one screen per 25 s with reduced motion) | browser test: feed scrolls, tap or key wakes | Done (6 Dec 2026) |
+| Gone by sunrise | | | Not started |
+| Quiet resonance | | | Not started |
+| Rewind (added Week 10) | | | Moved to future work, Week 14 |
+
+Also added on 6 December 2026: new cards whose place the canvas picks (posting
+from the feed, "Put it in the middle") move to the nearest free spot instead of
+covering another card (`lib/placement.ts`), and the feed is its own stacking
+layer so a hovered card no longer covers the top and bottom bars.
+
 ## Weekly-update items (Weeks 7 to 10)
 
 | Item | Where | Status |

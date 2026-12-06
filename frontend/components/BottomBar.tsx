@@ -1,6 +1,7 @@
 "use client";
 
-//bottom of the screen. normally: zoom buttons (canvas only) and "Write a card".
+//bottom of the screen. normally: zoom buttons (canvas) or "Fall asleep" (feed)
+//on the left; "Open a bottle" and "Write a card" on the right.
 //while placing a card on the canvas: the placing hint with its two buttons.
 
 import { useEffect, useRef } from "react";
@@ -10,6 +11,8 @@ type Props = {
   placing: boolean;
   posting: boolean;
   onWrite: () => void;
+  onBottle: () => void;
+  onSleep: () => void;
   onZoom: (factor: number) => void;
   onHome: () => void;
   onPlaceInMiddle: () => void;
@@ -49,11 +52,20 @@ export default function BottomBar(p: Props) {
           <button aria-label="Zoom in" onClick={() => p.onZoom(1.25)}>+</button>
         </div>
       ) : (
-        <span />
+        <button className="button ghost soft" onClick={p.onSleep} aria-label="Fall asleep reading">
+          <span className="label-long">Fall asleep</span>
+          <span className="label-short">Sleep</span>
+        </button>
       )}
-      <button className="button primary write" onClick={p.onWrite} aria-keyshortcuts="N">
-        Write a card
-      </button>
+      <div className="bottom-actions">
+        <button className="button ghost soft" onClick={p.onBottle} aria-label="Open a message in a bottle">
+          <span className="label-long">Open a bottle</span>
+          <span className="label-short">Bottle</span>
+        </button>
+        <button className="button primary write" onClick={p.onWrite} aria-keyshortcuts="N">
+          Write a card
+        </button>
+      </div>
     </nav>
   );
 }
