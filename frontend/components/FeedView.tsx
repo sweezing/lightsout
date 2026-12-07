@@ -13,11 +13,19 @@
 //Page Down / Page Up (or J / K) move card by card in that order, even
 //though the columns put the cards in a different order in the page source.
 
-import { KeyboardEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  KeyboardEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import type { Card, ReportReason } from "@/lib/types";
 
 import CardView from "./CardView";
+import BackToTop from "./BackToTop";
 
 type Props = {
   items: Card[];
@@ -85,8 +93,14 @@ function Masonry({
 }) {
   const gap = width < 640 ? MOBILE_GAP : GAP;
   const colWidth = (width - gap * (cols - 1)) / cols;
-  const columns = useMemo(() => pack(cards, cols, colWidth), [cards, cols, colWidth]);
-  const position = useMemo(() => new Map(cards.map((c, i) => [c.id, i + 1])), [cards]);
+  const columns = useMemo(
+    () => pack(cards, cols, colWidth),
+    [cards, cols, colWidth],
+  );
+  const position = useMemo(
+    () => new Map(cards.map((c, i) => [c.id, i + 1])),
+    [cards],
+  );
   return (
     <div className="masonry" style={{ gap }}>
       {columns.map((col, i) => (
@@ -140,12 +154,21 @@ export default function FeedView(p: Props) {
 
   //Page Down / Page Up (and J / K) step through the cards in reading order.
   const onFeedKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const keys: Record<string, number> = { PageDown: 1, j: 1, PageUp: -1, k: -1 };
+    const keys: Record<string, number> = {
+      PageDown: 1,
+      j: 1,
+      PageUp: -1,
+      k: -1,
+    };
     const step = keys[e.key];
     if (!step || e.metaKey || e.ctrlKey || e.altKey) return;
-    const current = (e.target as HTMLElement).closest<HTMLElement>("[data-pos]");
+    const current = (e.target as HTMLElement).closest<HTMLElement>(
+      "[data-pos]",
+    );
     if (!current) return; //only while a card has focus; elsewhere keys scroll as usual
-    const next = scrollRef.current?.querySelector<HTMLElement>(`[data-pos="${Number(current.dataset.pos) + step}"]`);
+    const next = scrollRef.current?.querySelector<HTMLElement>(
+      `[data-pos="${Number(current.dataset.pos) + step}"]`,
+    );
     if (next) {
       next.focus();
       e.preventDefault();
@@ -153,43 +176,57 @@ export default function FeedView(p: Props) {
   };
 
   return (
-    <div className="feed" ref={scrollRef}>
-      <div className="feed-inner" ref={innerRef}>
-        {p.header}
+    <>
+      <div className="feed" ref={scrollRef}>
+        <div className="feed-inner" ref={innerRef}>
+          {p.header}
 
-        {width > 0 && p.justNow.length > 0 && (
-          <section className="just-now" aria-label="Posted just now">
-            <h2 className="feed-label">
-              <span className="live-dot" aria-hidden /> Just now
-            </h2>
-            <Masonry cards={p.justNow} cols={cols} width={width} fresh={p.fresh} onReport={p.onReport} />
-          </section>
-        )}
+          {width > 0 && p.justNow.length > 0 && (
+            <section className="just-now" aria-label="Posted just now">
+              <h2 className="feed-label">
+                <span className="live-dot" aria-hidden /> Just now
+              </h2>
+              <Masonry
+                cards={p.justNow}
+                cols={cols}
+                width={width}
+                fresh={p.fresh}
+                onReport={p.onReport}
+              />
+            </section>
+          )}
 
-        {width > 0 && (
-          <div role="feed" aria-label="Cards" aria-busy={loading} onKeyDown={onFeedKey}>
-            <Masonry
-              cards={p.items}
-              cols={cols}
-              width={width}
-              fresh={p.fresh}
-              onReport={p.onReport}
-              ordered
-              setSize={hasMore ? -1 : p.items.length}
-            />
+          {width > 0 && (
+            <div
+              role="feed"
+              aria-label="Cards"
+              aria-busy={loading}
+              onKeyDown={onFeedKey}
+            >
+              <Masonry
+                cards={p.items}
+                cols={cols}
+                width={width}
+                fresh={p.fresh}
+                onReport={p.onReport}
+                ordered
+                setSize={hasMore ? -1 : p.items.length}
+              />
+            </div>
+          )}
+
+          <div ref={sentinelRef} className="feed-end" role="status">
+            {loading
+              ? "Turning on more lights…"
+              : !hasMore && p.items.length > 0
+                ? "That's everyone awake for now. Come back later."
+                : !hasMore && p.items.length === 0
+                  ? "Nothing here yet. You could be the first light tonight."
+                  : ""}
           </div>
-        )}
-
-        <div ref={sentinelRef} className="feed-end" role="status">
-          {loading
-            ? "Turning on more lights…"
-            : !hasMore && p.items.length > 0
-              ? "That's everyone awake for now. Come back later."
-              : !hasMore && p.items.length === 0
-                ? "Nothing here yet. You could be the first light tonight."
-                : ""}
         </div>
       </div>
-    </div>
+      <BackToTop scrollRef={scrollRef} />
+    </>
   );
 }
