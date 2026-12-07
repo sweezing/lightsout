@@ -377,7 +377,7 @@ const closeAbout = useCallback(() => {
       {sleepMinutes !== null && view === "feed" && (
         <SleepMode minutes={sleepMinutes} onWake={() => setSleepMinutes(null)} />
       )}
-
+      {about && <AboutSheet onClose={closeAbout} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </main>
     </CardMenuProvider>
