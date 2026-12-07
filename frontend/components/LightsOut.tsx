@@ -73,6 +73,7 @@ export default function LightsOut() {
   const [placing, setPlacing] = useState(false);
   const [posting, setPosting] = useState(false);
   const [support, setSupport] = useState<Support | null>(null);
+  const [about, setAbout] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [bottleOpen, setBottleOpen] = useState(false);
   const [sleepChooser, setSleepChooser] = useState(false);
