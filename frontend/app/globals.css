@@ -534,10 +534,9 @@ button {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 .feed {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /*z-index 0 makes the feed its own layer: a hovered card (z-index 20) stays
+     under the top and bottom bars instead of covering their buttons */
+  position: absolute; inset: 0; z-index: 0; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(
@@ -817,21 +816,35 @@ button {
   font-size: 14px;
 }
 
+/*---------------------------------------------------------------- stretch goals */
+/*message in a bottle and fall asleep mode */
+.bottom-actions { display: flex; align-items: center; gap: 8px; }
+.button.soft { background: rgba(17,23,40,.9); color: var(--ink-dim); }
+.button.soft:hover { color: var(--ink); }
+.bottle-card { min-height: 120px; display: flex; flex-direction: column; justify-content: center; }
+.bottle-card .card.card--feed:hover { transform: none; }
+.bottle-status { margin: 0; text-align: center; color: var(--ink-faint); font-family: var(--serif); font-size: 15px; }
+.sleep-choices { display: flex; gap: 10px; flex-wrap: wrap; }
+.sleep-choices .button { flex: 1 1 0; min-height: 48px; }
+.sleep {
+  position: fixed; inset: 0; z-index: 40; cursor: pointer;
+  display: flex; align-items: flex-end; justify-content: center;
+  transition: background-color 1s linear;
+}
+.sleep-hint {
+  margin: 0 0 max(96px, calc(env(safe-area-inset-bottom) + 80px)); padding: 8px 16px; border-radius: 999px;
+  background: rgba(11,15,26,.7); color: var(--ink-faint); font-size: 13px;
+}
+.sleep--done { align-items: center; }
+.sleep--done .sleep-hint { background: none; font-family: var(--serif); font-size: 17px; color: var(--ink-dim); }
+@media (max-width: 560px) { .bottom-actions .button, .bottombar > .button { padding: 11px 16px; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .card.fresh,
-  .dot.fresh {
-    animation: none;
-    box-shadow: 0 0 0 1px var(--warm);
-  }
-  .card.card--feed {
-    transition: none;
-  }
-  .card.card--feed:hover {
-    transform: none;
-  }
-  .feed {
-    scroll-behavior: auto;
-  }
+  .card.fresh, .dot.fresh { animation: none; box-shadow: 0 0 0 1px var(--warm); }
+  .card.card--feed { transition: none; }
+  .card.card--feed:hover { transform: none; }
+  .feed { scroll-behavior: auto; }
+  .sleep { transition: none; }
 }
 
 /*---------------------------------------------------------------- polish */

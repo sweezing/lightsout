@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lights Out: an anonymous place for the thoughts that keep you up at night. ISTA 498 Senior Capstone, University of Arizona, Fall 2026, Group 4.">
+<title>Lights Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: quiet, tender, honest; a page you would read at 2 a.m.
+   IDEA: the app itself at night: a dark sky where every card is a small warm light.
+   PICTURE: real screenshots of the app, phone and desktop, floating on the night sky.
+   COLOUR and TYPE: the app's own night palette in both themes; Source Serif for voices, Inter for facts.
+   LAYOUT: one night-sky band per section, content to 1180px, stacks below 700px. */
+:root{color-scheme:dark;--bg:#0b0f1a;--bg2:#111728;--ink:#ece4d4;--dim:#9aa3b8;--line:rgba(236,228,212,.12);--amber:#f3c57a;--amber-ink:#1b1408}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--amber)}a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(40px,6vw,88px) max(5vw,18px)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--dim);max-width:62ch}
+img{display:block;max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:radial-gradient(1200px 600px at 75% 30%,#18213a 0%,var(--bg) 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:center;padding-top:clamp(28px,4vw,56px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:clamp(28px,5vw,64px)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.hero h1{font-size:clamp(38px,5.2vw,58px)}
+.hero .lead{margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none}
+.btn.main{background:var(--amber);color:var(--amber-ink)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.shots{position:relative;aspect-ratio:1.25}
+.shots .desk{position:absolute;left:0;top:6%;width:84%;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.shots .phone{position:absolute;right:0;bottom:0;width:31%;border-radius:22px;border:6px solid #1c2236;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.team{margin-top:26px;font-size:14px;color:var(--dim)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><span class="dot" aria-hidden="true"></span>Lights Out</div>
+      <h1>An anonymous place for the thoughts that keep you up at night.</h1>
+      <p class="lead">Short anonymous cards from people who are awake right now. No usernames, no followers, no likes, no ranking. Just the quiet proof that you are not the only one.</p>
+      <div class="cta">
+        <a class="btn main" href="https://github.com/sweezing/lightsout">Code on GitHub</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="team">ISTA 498 Senior Capstone, University of Arizona, Fall 2026 · Group 4</p>
+    </div>
+    <div class="shots" role="img" aria-label="The Lights Out feed on a laptop and on a phone">
+      <img class="desk" src="img/feed-desktop.jpg" alt="" width="1400" height="940">
+      <img class="phone" src="img/feed-phone.jpg" alt="" width="640" height="1385">
+    </div>
+  </div>
+</header>
+
+<style>
+.problem{background:var(--bg)}
+.problem .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.big{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(64px,10vw,120px);line-height:1;color:var(--amber)}
+.big small{display:block;font-family:Inter,sans-serif;font-size:16px;color:var(--dim);margin-top:10px;line-height:1.5}
+.problem h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}
+.problem p{max-width:62ch}
+.quote{margin:22px 0 0;padding:18px 22px;border-left:2px solid var(--amber);background:var(--bg2);border-radius:0 12px 12px 0;font-family:'Source Serif 4',Georgia,serif;font-size:19px}
+@media(max-width:760px){.problem .wrap{grid-template-columns:1fr}}
+</style>
+<section class="problem" aria-labelledby="p-h">
+  <div class="wrap">
+    <div class="big">1 in 6<small>people worldwide are affected by loneliness, with the highest rates among young people. (WHO Commission on Social Connection, 2025)</small></div>
+    <div>
+      <h2 id="p-h">People want to read what others think at night. Most will never post it.</h2>
+      <p>In our three user interviews, everyone wanted to know what other people lie awake thinking about. Most said they would not post on a normal social network. Not out of fear of judgment: there was never a right moment, or a feeling that some things are not said out loud.</p>
+      <p>That matches the 90-9-1 rule: in most online communities about 90% of people only read. So Lights Out is built to help someone who never writes a word.</p>
+      <p class="quote">Reading alone should tell you that you are not the only one awake with it.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{background:linear-gradient(var(--bg),var(--bg2))}
+.how h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,32px);margin-top:36px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.step .pic{aspect-ratio:16/10;overflow:hidden;background:#070a12}
+.step .pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.step .txt{padding:20px 22px 24px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{margin:0;color:var(--dim)}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="how" id="how" aria-labelledby="h-h">
+  <div class="wrap">
+    <h2 id="h-h">Read, write, leave. No account, no trace.</h2>
+    <p class="lead">Everything a visitor does takes a minute or less.</p>
+    <div class="steps">
+      <article class="step"><div class="pic"><img src="img/feed-desktop.jpg" alt="The feed: cards in four columns under tonight's question" loading="lazy" width="1400" height="940"></div>
+        <div class="txt"><h3>Read the feed</h3><p>Cards in columns, in a new random order each visit, never by popularity. New cards appear under "Just now" without moving the page.</p></div></article>
+      <article class="step"><div class="pic"><img src="img/canvas-lights.jpg" alt="The canvas zoomed out: every card is a small warm light" loading="lazy" width="1400" height="940"></div>
+        <div class="txt"><h3>Wander the canvas</h3><p>One shared canvas where every card has a place. Zoom out and each card becomes a small light: everyone awake tonight.</p></div></article>
+      <article class="step"><div class="pic"><img src="img/composer-phone.jpg" alt="Writing a card on a phone: What's keeping you up?" loading="lazy" width="640" height="1385" style="object-position:bottom"></div>
+        <div class="txt"><h3>Write a card</h3><p>Up to 280 characters and an optional photo. One question appears each night from 21:00 to 05:00 your time, to give you a reason to write.</p></div></article>
+      <article class="step"><div class="pic"><img src="img/bottle.jpg" alt="Message in a bottle: one stranger's card with buttons to open another or leave one in return" loading="lazy" width="1280" height="800" style="object-position:center"></div>
+        <div class="txt"><h3>Open a bottle</h3><p>One stranger's card washes up. Open another, or leave a card of your own for the next person who opens a bottle.</p></div></article>
+      <article class="step"><div class="pic"><img src="img/sleep.jpg" alt="Fall asleep reading: choose a 15, 30 or 45 minute timer" loading="lazy" width="1280" height="800" style="object-position:center"></div>
+        <div class="txt"><h3>Fall asleep reading</h3><p>Pick a timer. The cards drift past on their own while the screen slowly dims, then the lights go out. Tap anywhere to wake it up.</p></div></article>
+      <article class="step"><div class="pic"><img src="img/support.jpg" alt="Support panel with helplines for worldwide, the US and Kazakhstan" loading="lazy" width="1400" height="940"></div>
+        <div class="txt"><h3>Safety first</h3><p>Every card is screened before it appears. A card that suggests someone is at risk is held back, and the writer sees helplines instead of a rejection.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.built{background:var(--bg2)}
+.built h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:28px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stat{background:var(--bg);padding:22px}
+.stat b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:clamp(30px,3.6vw,42px);font-weight:600;color:var(--amber);line-height:1.1;white-space:nowrap}
+.stat span{color:var(--dim);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:40px}
+.cols h3{font-size:20px;margin-bottom:8px}
+.cols ul{margin:0;padding-left:18px;color:var(--dim)}
+.cols li{margin:4px 0}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+</style>
+<section class="built" aria-labelledby="b-h">
+  <div class="wrap">
+    <h2 id="b-h">A complete, tested app built by three students in one semester.</h2>
+    <div class="stats">
+      <div class="stat"><b>5 + 2</b><span>proposal features, plus two stretch goals</span></div>
+      <div class="stat"><b>51</b><span>automated backend tests, run on every push</span></div>
+      <div class="stat"><b>5 ms</b><span>canvas query at 10,000 cards (target 300 ms)</span></div>
+      <div class="stat"><b>0</b><span>accessibility errors (axe-core, WCAG AA)</span></div>
+    </div>
+    <div class="cols">
+      <div><h3>How it is built</h3><ul><li>Next.js 15, React 19, TypeScript</li><li>Django 5.1, Channels, PostgreSQL 16, Redis</li><li>Six Docker containers, one command to run</li><li>CI on GitHub Actions</li></ul></div>
+      <div><h3>Private by design</h3><ul><li>No account, name, email or IP stored with a card</li><li>Photo location and camera data removed on upload</li><li>Reports never record who reported</li><li>Removed cards deleted after 30 days</li></ul></div>
+      <div><h3>Honest about limits</h3><ul><li>We have not yet measured whether it reduces loneliness</li><li>Runs locally for now; no public launch yet</li><li>Moderation is keyword-based and English only</li><li>The 200 starter cards were written by our team</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--bg)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.foot h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
+.people{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.people li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.people span{color:var(--dim)}
+.small{font-size:13px;color:var(--dim);margin-top:28px}
+@media(max-width:760px){.foot .wrap{grid-template-columns:1fr}}
+</style>
+<footer class="foot" aria-labelledby="t-h">
+  <div class="wrap">
+    <div>
+      <h2 id="t-h">Want to try it or help test it?</h2>
+      <p class="lead">We are looking for students willing to try Lights Out at night and tell us what it felt like. The code, setup guide and documentation are open on GitHub.</p>
+      <div class="cta" style="margin-top:22px"><a class="btn main" href="https://github.com/sweezing/lightsout">github.com/sweezing/lightsout</a></div>
+    </div>
+    <ul class="people">
+      <li><b>Kirill Bautin</b><span>Back end</span></li>
+      <li><b>Danila Oleinikov</b><span>Front end</span></li>
+      <li><b>Rustem Imangazin</b><span>Full stack</span></li>
+      <li><b>Dr. Sarah Young</b><span>Faculty advisor</span></li>
+      <li><b>Prof. Michael McKisson</b><span>Instructor</span></li>
+    </ul>
+  </div>
+  <div class="wrap small" style="padding-top:0">If tonight feels like too much: Find A Helpline (findahelpline.com), 988 in the US, 150 in Kazakhstan, or your local emergency number.</div>
+</footer>
+
+</body>
+</html>

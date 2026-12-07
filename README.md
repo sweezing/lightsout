@@ -45,6 +45,11 @@ Stop with `Ctrl+C`, or `docker compose down`. Wipe all data with
 * **Tonight's question** shows between 21:00 and 05:00 your time. Answering it
   just writes a normal card.
 * **⋯ on a card** reports it in one tap.
+* **Open a bottle** shows one random stranger's card; open another, or leave one
+  in return for the next person.
+* **Fall asleep** (feed only): pick a 15, 30 or 45 minute timer. The cards drift
+  past on their own while the screen dims, then the lights go out. Any tap or
+  key wakes it.
 * Keyboard: arrows move, `+` / `-` zoom, `0` back to centre, `N` new card.
 
 ## What's inside
@@ -58,9 +63,11 @@ backend/            Django 5.1 + DRF + Channels (daphne), Python 3.12
   apps/moderation/    F5 screening, reports, review queue, 30-day retention
   apps/core/          health, seed, wait_for_db, worker loop
 frontend/           Next.js 15 + React 19 + TypeScript
-  components/         feed, canvas, card, composer, prompt, support panel, bars
+  components/         feed, canvas, card, composer, prompt, support panel, bars,
+                      message in a bottle, fall asleep mode
   hooks/              state for the feed, the canvas, the live socket, dialogs
-  lib/                API client, camera math, live client, session token
+  lib/                API client, camera math, live client, session token,
+                      free-spot placement for new cards
 seed/               200 starter cards, 60 prompts
 nginx/              single entry point on :8080
 docs/               architecture, API contract, data model, moderation policy,
